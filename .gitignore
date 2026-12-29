@@ -1,0 +1,10 @@
+build/
+dist/
+evidence/
+*.egg-info/
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.sqlite
+*.log
