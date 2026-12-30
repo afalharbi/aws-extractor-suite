@@ -1,0 +1,13 @@
+profile: IR
+analyst: IR Team
+case_id: IR-042
+output: 'D:\Evidence'
+region: [us-east-1]
+hours: 24
+preset: quick
+compress: true
+window_minutes: 60
+timeout: 30
+retries: 3
+workers: 1
+
