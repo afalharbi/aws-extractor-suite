@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "awsir"
+version = "0.1.0a1"
+requires-python = ">=3.12"
+dependencies = ["boto3==1.45.10","botocore==1.45.10","typer==0.31.1","rich==15.0.0","pydantic==2.14.4","PyYAML==6.0.5","filelock==4.7.0","ijson==3.6.0"]
+[project.scripts]
+awsir = "awsir.cli:main"
+[tool.setuptools.package-data]
+awsir = ["*.yaml"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+

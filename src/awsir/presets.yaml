@@ -1,0 +1,7 @@
+quick: [audit]
+standard: [audit, archive, digest, guardduty, securityhub]
+identity: [audit, archive, guardduty]
+network: [audit, vpc, resolver]
+kubernetes: [audit, eks]
+storage: [audit, archive, s3-access]
+full: [audit, archive, digest, logs, guardduty, securityhub, config, vpc, resolver, eks, alb, cloudfront, waf, apigateway, lambda, ecs, s3-access, rds, ssm, firewall]
