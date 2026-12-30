@@ -394,3 +394,82 @@ def test_bad_gzip(tmp_path, fake):
     )
     assert "UNPARSED" in (root / "manifest.json").read_text()
     assert next(root.glob("evidence/**/originals/*")).read_bytes() == b"bad"
+
+
+@pytest.mark.parametrize("point", ["midpage", "before", "after"])
+def test_process_exit(tmp_path, fake, point):
+    import subprocess
+    import sys
+    import os
+
+    root = collect(tmp_path, "--dry-run")
+    script = """
+from pathlib import Path
+import socket,os,json,sys
+from datetime import datetime
+from awsir.state import run
+root=Path(sys.argv[1])
+point=sys.argv[2]
+socket.socket.connect=lambda *args:os._exit(90)
+p=json.loads((root/'plan.json').read_bytes())
+class Client:
+ who=operator=p['identity']
+ def call(self,s,r,op,**kwargs):
+  if 'NextToken' in kwargs: os._exit(71)
+  return dict(Events=[dict(EventTime=datetime.fromisoformat(p['scope']['start']),EventId='1',CloudTrailEvent='{}')],**({'NextToken':'x'} if point=='midpage' else {}))
+rename=Path.rename
+def abrupt(self,target):
+ if point=='before':os._exit(71)
+ rename(self,target)
+ os._exit(71)
+Path.rename=abrupt
+run(root,Client(),'resume',lambda x:None)
+"""
+    env = dict(os.environ, PYTHONPATH=str(Path("src").absolute()))
+    proc = subprocess.run(
+        [sys.executable, "-c", script, str(root), point], env=env, timeout=30
+    )
+    assert proc.returncode == 71
+    fake.responses = [dict(Events=[event(1)])]
+    cmd("resume", "--path", root)
+    cmd("verify", "--path", root)
+    files = list((root / "evidence").rglob("events.ndjson"))
+    assert len(files) == 1 and len(files[0].read_bytes().splitlines()) == 1
+    assert (
+        len(json.loads((root / "manifest.json").read_bytes())["current_primary_files"])
+        == 1
+    )
+
+
+def test_expired_token(tmp_path, fake):
+    from awsir.auth import AuthError
+
+    fake.responses = [AuthError("ExpiredToken")]
+    root = collect(tmp_path, code=3)
+    fake.responses = [dict(Events=[])]
+    cmd("resume", "--path", root)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "KMS.AccessDeniedException",
+        "PreconditionFailed",
+        "NoSuchKey",
+        "InvalidObjectState",
+    ],
+)
+def test_s3_read_failure(tmp_path, fake, code):
+    prefix = f"AWSLogs/{acct}/CloudTrail/{R}/"
+    key = prefix + T.strftime("%Y/%m/%d/") + "a.json.gz"
+    fake.responses = [
+        dict(Contents=[dict(Key=key, Size=5, ETag="expected")]),
+        ClientError({"Error": {"Code": code}}, "GetObject"),
+        dict(Contents=[]),
+    ]
+    root = collect(
+        tmp_path, "--source", "archive", "--s3-prefix", "s3://logs/" + prefix, code=2
+    )
+    assert fake.calls[1][2]["IfMatch"] == "expected"
+    assert code in next(root.rglob("inventory.ndjson")).read_text()
+    cmd("verify", "--path", root)
