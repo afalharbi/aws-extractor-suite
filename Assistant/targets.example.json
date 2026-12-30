@@ -1,0 +1,12 @@
+{
+  "account": "123456789012",
+  "groups": [
+    "eu-north-1=/aws/eks/example/cluster",
+    "eu-north-1=/aws/vpc/flowlogs"
+  ],
+  "s3": [
+    "eu-north-1=s3://example-evidence/AWSLogs/123456789012/CloudTrail/eu-north-1/",
+    "eu-north-1=s3://example-evidence/AWSLogs/123456789012/CloudTrail-Digest/eu-north-1/",
+    "eu-north-1=s3://example-evidence/network/firewall/eu-north-1/"
+  ]
+}

@@ -1,49 +1,40 @@
-# AWS Extractor Suite · AWSIR
+# AWS Extractor Suite
 
-**Windows x64 · 0.1.0a1 · experimental.** Collect scoped evidence into a local case, keep each attempt separate and verify a copied case offline. Tested with synthetic records. Clean-host and authorized AWS validation are outstanding. Review [coverage](docs/coverage.md) before using any preset.
+| Directory | Purpose |
+| --- | --- |
+| [Assistant](Assistant/) | AWSIR Access Assistant 0.2.0 plans a scoped reader role and prepares an analyst profile and collection jobs. |
+| [Collector](Collector/) | AWSIR 0.1.0a1 collects evidence from authorized AWS accounts. |
 
-## First run
+Use the [administrator guide](Assistant/ADMIN.md) and [analyst guide](Assistant/ANALYST.md) for approved cases. The [permission matrix](Assistant/COVERAGE.csv) maps 34 entries. Review [limitations and recovery](Assistant/OPERATIONS.md) before use. Run the individual tools' documented commands from their respective directories.
 
-From the folder containing the executable, use either CMD or PowerShell.
+## Offline end-to-end lab
 
-```bat
-.\awsir.exe version
-.\awsir.exe list sources
-.\awsir.exe auth validate --profile IR --region us-east-1
-.\awsir.exe collect audit --profile IR --region us-east-1 --case IR-042 --hours 24 --output D:\Evidence --compress
-.\awsir.exe verify --path D:\Evidence\IR-042
-```
+Run these commands from the repository root. Use a dedicated Python 3.12 environment on Windows x64. The dependency installation step needs a package source. The lab itself runs offline.
 
-Use an authorized identity and your approved Region. Only the first two commands and local verification are offline. Open `collection_summary.html` and check gaps even when verification passes. Never ingest every attempt recursively. Use the current lists in `manifest.json`.
-
-[Analyst runbook](docs/runbook.md) · [Source matrix](docs/coverage.md) · [Example configuration](example.yaml) · [API references](docs/references.md) · [IAM examples](docs/iam.json)
-
-## Build and validation
-
-On Windows x64, use PowerShell 7 and a dedicated Python 3.12 environment. No administrator account is needed.
-
-```powershell
-py -3.12 -m venv .venv
+~~~powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-windows.txt
-python -m ruff check --select E4,E7,E9,F src tests
-.\scripts\build-windows.ps1
-```
+python -m pip install -r Collector/requirements-windows.txt
+~~~
 
-The build runs pytest, packages a portable directory first, then builds one file. Both smoke tests restrict PATH to System32, load service models and presets, and verify a synthetic Unicode case. Supply `-CertificateThumbprint` only with a configured Windows signing identity and signtool on PATH. The unsigned local build includes `dist/awsir.exe`, `awsir-portable.zip`, checksums, dependency inventory and notices. For the fallback, extract the entire ZIP and run awsir.exe inside the awsir directory. No AWS CLI is needed for collection.
+~~~powershell
+python Assistant/tests/run_lab.py
+~~~
 
-Compare `Get-FileHash .\awsir.exe` with a separately trusted SHA-256 value. On a clean standard-user VM without Python or AWS CLI, repeat version, help, list sources, and verification of a copied synthetic case. Confirm missing validation dependencies cause a failure. Test paths with spaces and Unicode. Retain platform, hash, results and operator in the custody record.
+The scenario covers **CloudTrail Event History**. boto3 loads the generated profile and requests temporary role credentials from a simulated STS endpoint. The fixture checks the administrator, trusted source role, external ID, time limit, region and CloudTrail permission. It models CloudFormation, IAM and CloudTrail in memory.
 
-### OES migration
+The real AWSIR CLI validates the profile, runs preflight, collects two pages, and verifies its case manifest. The lab checks 51 records including a duplicate, excludes the event at the exclusive end boundary and tests a one-byte change in a disposable copy. It repeats installation and cleanup and requires a fresh role assumption to fail.
 
-Reference reviewed in part at [faae2efa](https://github.com/afalharbi/oci-extractor-suite/tree/faae2efa498800460c1a47451ede35f6fb09566d), including README, CLI, state, standard preset, analyst guidance, methodology and Windows script. Output modules and recovery tests could not be matched completely. No parity certification.
+Each run uses a new `lab-results/` directory under this checkout. To choose another new directory, append `--out <path>`. Check `result.json` for PASS, compare `denied.json`, `ready.json` and `retired.json`, and inspect `evidence/`. The lab compares the exported payloads with synthetic inputs and checks that cleanup preserves evidence. Keep run outputs private. The launcher accepts no cloud credentials or live mode.
 
-| OES workflow | AWSIR |
-|---|---|
-| collect audit | Regional CloudTrail management history |
-| collect logs | Named CloudWatch groups or expressly authorized raw log prefixes |
-| plan, resume, retry-failed, reconcile | Same order, with immutable attempts by job |
-| verify | Offline case integrity, separate from AWS coverage and signed validation |
-| tenancy and compartment | STS identity, account, Regions and exact destinations |
-| quick, standard, full | See packaged [expansions](src/awsir/presets.yaml). Full includes unavailable families and will report gaps. |
+This scenario does not test live STS, policy evaluation, S3, KMS, CloudWatch or other AWSIR sources. Offline success cannot establish operational readiness or invalidate previously issued tokens.
 
+## Regression tests
+
+~~~powershell
+$env:PYTHONPATH = (Resolve-Path Collector/src).Path
+python -m pytest -q Assistant
+python -m pytest -q Collector/tests
+~~~
+
+[Assistant documentation](Assistant/README.md) · [Collector documentation](Collector/README.md) · [Reviewed source hashes](Assistant/collector.lock)

@@ -9,3 +9,18 @@ __pycache__/
 *.sqlite
 *.log
 
+# Local runs, assistant state, credentials and evidence
+/lab-results/
+/Assistant/results/
+/Assistant/*.json
+!/Assistant/*.example.json
+/Assistant/*.jsonl
+/Assistant/*.tmp
+/Assistant/*.recovery
+/Assistant/*.readiness.txt
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.sqlite*

@@ -1,0 +1,23 @@
+{
+  "commit": "ae8db7d6b53ea0635b7d0b1d299d82388cffb7ca",
+  "patterns": [
+    "src/awsir/**/*.py",
+    "src/awsir/**/*.yaml",
+    "pyproject.toml"
+  ],
+  "files": {
+    "pyproject.toml": "15e72b3f402bb3f30488ec8168c493279b5ff644ac1b5ffc1b97d77c64edff2a",
+    "src/awsir/__init__.py": "f0aa28605bba43f7a9d4826664fd089dda3d4b079db92f5505170e879ff6619d",
+    "src/awsir/auth.py": "6abdac591a02780445e7f1b10196021efe6d340ecebce1feb1ffd6a72843f025",
+    "src/awsir/cli.py": "19465e0ba28bdb13d5dd78e39396b6ea54d08c50ea2d7321a24aa0f048b3cafc",
+    "src/awsir/destinations.py": "4f3b4166973353f265c36474c24fb3d2fb075e1af19cac409d859f54ca02c128",
+    "src/awsir/output.py": "f34277abbb2879b2dc26ad06838539418e161c707888e547964114f684dae9e8",
+    "src/awsir/permissions.yaml": "bdf4cbd67565758f242d248a8dd68cf90c63fdbe8e5d7a04679cd8106f658684",
+    "src/awsir/planning.py": "41d3aad109dab5d424c46be92f1d284341a980c087323dab76dc5cb1103357a4",
+    "src/awsir/presets.yaml": "c9cd6cf64932d4fb40f62723152f9b68b101756d25e0a08e3240ddcc1718ebd3",
+    "src/awsir/signin.py": "a94b08daa95421853b252f705b2075b5680f5d6074d9c3841389840895fbf921",
+    "src/awsir/sources.py": "0c7cc632390dd6ef21325d98e2611ee70c07ab2123bc71862fc4a5898da39a00",
+    "src/awsir/state.py": "eef5f08f46922c95fba1400273dfd3e48408c3b6d3335941a0e93df72bb213bb",
+    "src/awsir/validation.py": "dc7e3d18ed8c411b679b666abdf0f5e024759681b651f2b7bed01bb2ce018f19"
+  }
+}

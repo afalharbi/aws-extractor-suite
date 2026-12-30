@@ -1,0 +1,4 @@
+[
+  {"case-id":"IR-26","account":"123456789012","trust":"arn:aws:iam::111122223333:role/DFIR","region":["us-east-1","eu-north-1"],"preset":"audit","hours":8},
+  {"case-id":"IR-26","account":"444455556666","trust":"arn:aws:iam::111122223333:role/DFIR","region":["eu-north-1"],"preset":"storage","s3":["eu-north-1=s3://central-audit-example/AWSLogs/o-abcdefghij/444455556666/CloudTrail/eu-north-1/"],"hours":8}
+]
